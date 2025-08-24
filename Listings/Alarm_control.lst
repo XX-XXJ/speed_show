@@ -1,0 +1,64 @@
+C51 COMPILER V9.59.0.0   ALARM_CONTROL                                                     12/02/2024 20:36:51 PAGE 1   
+
+
+C51 COMPILER V9.59.0.0, COMPILATION OF MODULE ALARM_CONTROL
+OBJECT MODULE PLACED IN .\Objects\Alarm_control.obj
+COMPILER INVOKED BY: D:\Keil_v5\C51\BIN\C51.EXE Alarm_control.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\List
+                    -ings\Alarm_control.lst) TABS(2) OBJECT(.\Objects\Alarm_control.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include "Delay.h"
+   3          
+   4          sbit City_LED_B = P2^0;
+   5          sbit LED_Y = P2^1;
+   6          sbit LED_R = P2^2;
+   7          sbit City_Button = P3^2;
+   8          bit city_mode = 0;           // 市区模式（0: 关闭，1: 开启）
+   9          unsigned int counter = 0; // 软件计时器计数变量
+  10          unsigned int threshold = 50000; // 闪烁间隔计数（可调整）
+  11          
+  12          void Alarm_control(unsigned int *car_speed,unsigned int pertrol) {
+  13   1        //城区报警
+  14   1        if (!City_Button) {
+  15   2          Delay(20);  // 消抖延时
+  16   2          if (!City_Button) {           // 确认按键仍然被按下
+  17   3              city_mode = ~city_mode;   // 切换模式
+  18   3          while (!City_Button);  // 等待按键释放，避免重复切换
+  19   3          }
+  20   2      }
+  21   1          if (city_mode && *car_speed > 70.0) {
+  22   2              City_LED_B = 0;
+  23   2          } else {
+  24   2              City_LED_B = 1;
+  25   2          }
+  26   1        //速度报警
+  27   1          if (*car_speed > 160.0 ) {
+  28   2              LED_R = 0; 
+  29   2          } else if (*car_speed > 120.0 && *car_speed < 160.0 && counter <= threshold) {
+  30   2          LED_R = ~LED_R;
+  31   2          } else {
+  32   2              LED_R = 1;
+  33   2          }
+  34   1        //汽油报警
+  35   1        if(pertrol <= 10 && pertrol > 5 && counter <= threshold){
+  36   2          LED_Y = ~LED_Y;
+  37   2        } else if(pertrol <= 5){
+  38   2          LED_Y = 0;
+  39   2        }
+  40   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    221    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      4       5
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =      1    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
